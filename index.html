@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Jeu d'Anniversaire Tom</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#3498db">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Tom Game">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="description" content="Jeu collectif pour l'anniversaire de Tom avec missions, quiz et chat temps réel">
+    <meta name="keywords" content="jeu, anniversaire, tom, collectif, missions, quiz">
+    <meta name="author" content="Hugo">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/pwa-manifest.json">
+    
+    <!-- Apple Touch Icons -->
+    <link rel="apple-touch-icon" href="/icons/icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="/icons/icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/icon-192x192.png">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/icons/icon-16x16.png">
+    
+    <!-- Splash Screen -->
+    <meta name="msapplication-TileColor" content="#3498db">
+    <meta name="msapplication-TileImage" content="/icons/icon-144x144.png">
+    
+    <style>
+        /* Reset et base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Safe area pour iPhone X et plus */
+        @supports (padding: max(0px)) {
+            body {
+                padding-left: max(0px, env(safe-area-inset-left));
+                padding-right: max(0px, env(safe-area-inset-right));
+                padding-top: max(0px, env(safe-area-inset-top));
+                padding-bottom: max(0px, env(safe-area-inset-bottom));
+            }
+        }
+
+        /* Container principal */
+        .app-container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Header mobile */
+        .mobile-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .mobile-header h1 {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .mobile-header .subtitle {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* Navigation mobile */
+        .mobile-nav {
+            display: flex;
+            background: white;
+            border-bottom: 1px solid #eee;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 15px 10px;
+            text-align: center;
+            background: none;
+            border: none;
+            font-size: 0.9rem;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .nav-tab.active {
+            color: #3498db;
+            border-bottom-color: #3498db;
+            background: #f8f9fa;
+        }
+
+        /* Contenu principal */
+        .main-content {
+            padding: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Modal d'inscription */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .modal-content h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        .modal-content p {
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .form-group {
+            margin: 20px 0;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin: 10px 0;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        /* Sections du jeu */
+        .game-section {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin: 20px 0;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .game-section h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            text-align: center;
+        }
+
+        /* Boutons flottants */
+        .floating-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(52, 152, 219, 0.4);
+            z-index: 1000;
+            transition: all 0.3s;
+        }
+
+        .floating-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .floating-btn.teams {
+            right: 20px;
+            bottom: 100px;
+        }
+
+        .floating-btn.chat {
+            right: 20px;
+            bottom: 180px;
+        }
+
+        /* Sidebars */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            height: 100vh;
+            background: white;
+            box-shadow: 0 0 20px rgba(0,0,0,0.3);
+            transition: transform 0.3s ease;
+            z-index: 2000;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .sidebar.teams {
+            right: 0;
+            transform: translateX(100%);
+        }
+
+        .sidebar.chat {
+            left: 0;
+            transform: translateX(-100%);
+        }
+
+        .sidebar.open {
+            transform: translateX(0);
+        }
+
+        .sidebar-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sidebar-header h2 {
+            margin: 0;
+            font-size: 1.3rem;
+        }
+
+        .sidebar-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .sidebar-content {
+            padding: 20px;
+            height: calc(100vh - 80px);
+            overflow-y: auto;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 15px;
+            }
+            
+            .game-section {
+                padding: 20px;
+                margin: 15px 0;
+            }
+            
+            .floating-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        /* États de chargement */
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Masquer les éléments par défaut */
+        .hidden {
+            display: none !important;
+        }
+
+        /* PWA Install Prompt */
+        .install-prompt {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            z-index: 10000;
+            display: none;
+        }
+
+        .install-prompt.show {
+            display: block;
+        }
+
+        .install-prompt h4 {
+            margin: 0 0 10px 0;
+            color: #2c3e50;
+        }
+
+        .install-prompt p {
+            margin: 0 0 15px 0;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .install-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .install-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .install-btn.primary {
+            background: #3498db;
+            color: white;
+        }
+
+        .install-btn.secondary {
+            background: #ecf0f1;
+            color: #2c3e50;
+        }
+    </style>
+</head>
+<body>
+    <!-- Container principal -->
+    <div class="app-container">
+        <!-- Header mobile -->
+        <div class="mobile-header">
+            <h1>🎉 Anniversaire Tom</h1>
+            <div class="subtitle">Jeu Collectif</div>
+        </div>
+
+        <!-- Navigation mobile -->
+        <div class="mobile-nav">
+            <button class="nav-tab active" onclick="showTab('home')">🏠 Accueil</button>
+            <button class="nav-tab" onclick="showTab('teams')">👥 Équipes</button>
+            <button class="nav-tab" onclick="showTab('chat')">💬 Chat</button>
+            <button class="nav-tab" onclick="showTab('missions')">🎯 Missions</button>
+        </div>
+
+        <!-- Contenu principal -->
+        <div class="main-content">
+            <!-- Section Accueil -->
+            <div id="home-tab" class="tab-content">
+                <div class="game-section fade-in">
+                    <h3>🏆 TOURNOI D'ANNIVERSAIRE</h3>
+                    <p style="text-align: center; color: #666; margin-bottom: 20px;">
+                        Rejoignez le jeu et participez aux missions pour gagner des points !
+                    </p>
+                    
+                    <div id="game-status" class="game-section">
+                        <h4>📊 État du Jeu</h4>
+                        <p>👥 Joueurs connectés : <span id="player-count">0</span></p>
+                        <p>🎯 Missions actives : <span id="mission-count">0</span></p>
+                        <p>🏆 Équipe en tête : <span id="leading-team">Aucune</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section Équipes -->
+            <div id="teams-tab" class="tab-content hidden">
+                <div class="game-section fade-in">
+                    <h3>👥 Les Équipes</h3>
+                    <div id="teams-list">
+                        <!-- Les équipes seront affichées ici -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section Chat -->
+            <div id="chat-tab" class="tab-content hidden">
+                <div class="game-section fade-in">
+                    <h3>💬 Chat</h3>
+                    <div id="chat-container">
+                        <!-- Le chat sera affiché ici -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section Missions -->
+            <div id="missions-tab" class="tab-content hidden">
+                <div class="game-section fade-in">
+                    <h3>🎯 Missions</h3>
+                    <div id="missions-container">
+                        <!-- Les missions seront affichées ici -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Boutons flottants -->
+        <button class="floating-btn teams" onclick="toggleTeams()" title="Voir les équipes">
+            👥
+        </button>
+        <button class="floating-btn chat" onclick="toggleChat()" title="Ouvrir le chat">
+            💬
+        </button>
+        <button class="floating-btn" onclick="showQuiz()" title="Quiz sur Tom">
+            🎯
+        </button>
+    </div>
+
+    <!-- Modal d'inscription -->
+    <div id="inscriptionModal" class="modal">
+        <div class="modal-content">
+            <h2>🎮 Rejoindre le Jeu</h2>
+            <p>Entrez votre nom pour participer au jeu d'anniversaire de Tom !</p>
+            
+            <div class="form-group">
+                <label for="playerName">Votre nom</label>
+                <input type="text" id="playerName" placeholder="Ex: Hugo" required>
+            </div>
+            
+            <button class="btn" onclick="inscrireJoueur()">🎯 Rejoindre la Partie</button>
+            
+            <p style="font-size: 0.8rem; color: #999; margin-top: 15px;">
+                💡 Si vous vous êtes déjà inscrit, entrez le même nom pour reprendre votre partie.
+            </p>
+        </div>
+    </div>
+
+    <!-- Sidebar Équipes -->
+    <div id="teamsSidebar" class="sidebar teams">
+        <div class="sidebar-header">
+            <h2>👥 Les Équipes</h2>
+            <button class="sidebar-close" onclick="toggleTeams()">×</button>
+        </div>
+        <div class="sidebar-content">
+            <div id="teams-content">
+                <!-- Contenu des équipes -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar Chat -->
+    <div id="chatSidebar" class="sidebar chat">
+        <div class="sidebar-header">
+            <h2>💬 Chat</h2>
+            <button class="sidebar-close" onclick="toggleChat()">×</button>
+        </div>
+        <div class="sidebar-content">
+            <div id="chat-content">
+                <!-- Contenu du chat -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Prompt d'installation PWA -->
+    <div id="installPrompt" class="install-prompt">
+        <h4>📱 Installer l'App</h4>
+        <p>Installez cette application sur votre écran d'accueil pour un accès rapide !</p>
+        <div class="install-buttons">
+            <button class="install-btn primary" onclick="installPWA()">Installer</button>
+            <button class="install-btn secondary" onclick="dismissInstallPrompt()">Plus tard</button>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // Variables globales
+        let deferredPrompt;
+        let currentTab = 'home';
+        let isConnected = false;
+
+        // Initialisation de l'app
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('PWA: Initialisation...');
+            
+            // Vérifier si l'app est installée
+            if (window.matchMedia('(display-mode: standalone)').matches) {
+                console.log('PWA: App installée');
+                hideInstallPrompt();
+            }
+            
+            // Charger les données
+            loadGameData();
+            
+            // Afficher le modal d'inscription si pas de joueur
+            if (!localStorage.getItem('currentPlayer')) {
+                showInscriptionModal();
+            }
+        });
+
+        // Gestion de l'installation PWA
+        window.addEventListener('beforeinstallprompt', (e) => {
+            console.log('PWA: Prompt d\'installation disponible');
+            e.preventDefault();
+            deferredPrompt = e;
+            showInstallPrompt();
+        });
+
+        // Fonctions PWA
+        function showInstallPrompt() {
+            document.getElementById('installPrompt').classList.add('show');
+        }
+
+        function hideInstallPrompt() {
+            document.getElementById('installPrompt').classList.remove('show');
+        }
+
+        function dismissInstallPrompt() {
+            hideInstallPrompt();
+        }
+
+        function installPWA() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('PWA: Installation acceptée');
+                    } else {
+                        console.log('PWA: Installation refusée');
+                    }
+                    deferredPrompt = null;
+                    hideInstallPrompt();
+                });
+            }
+        }
+
+        // Navigation par onglets
+        function showTab(tabName) {
+            // Masquer tous les onglets
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+            
+            // Retirer la classe active de tous les boutons
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Afficher l'onglet sélectionné
+            document.getElementById(tabName + '-tab').classList.remove('hidden');
+            
+            // Activer le bouton correspondant
+            event.target.classList.add('active');
+            
+            currentTab = tabName;
+        }
+
+        // Modal d'inscription
+        function showInscriptionModal() {
+            document.getElementById('inscriptionModal').style.display = 'flex';
+        }
+
+        function hideInscriptionModal() {
+            document.getElementById('inscriptionModal').style.display = 'none';
+        }
+
+        function inscrireJoueur() {
+            const playerName = document.getElementById('playerName').value.trim();
+            
+            if (!playerName) {
+                alert('Veuillez entrer votre nom');
+                return;
+            }
+            
+            // Sauvegarder le joueur
+            localStorage.setItem('currentPlayer', playerName);
+            
+            // Cacher le modal
+            hideInscriptionModal();
+            
+            // Mettre à jour l'interface
+            updateGameStatus();
+            
+            // Notification de succès
+            showNotification('Bienvenue ' + playerName + ' ! 🎉');
+        }
+
+        // Sidebars
+        function toggleTeams() {
+            const sidebar = document.getElementById('teamsSidebar');
+            sidebar.classList.toggle('open');
+        }
+
+        function toggleChat() {
+            const sidebar = document.getElementById('chatSidebar');
+            sidebar.classList.toggle('open');
+        }
+
+        // Chargement des données
+        function loadGameData() {
+            // Simuler le chargement des données
+            setTimeout(() => {
+                updateGameStatus();
+            }, 1000);
+        }
+
+        // Mise à jour du statut du jeu
+        function updateGameStatus() {
+            // Pour l'instant, données simulées
+            document.getElementById('player-count').textContent = '3';
+            document.getElementById('mission-count').textContent = '2';
+            document.getElementById('leading-team').textContent = 'Équipe 1 (15 pts)';
+        }
+
+        // Notifications
+        function showNotification(message) {
+            // Créer une notification temporaire
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                left: 20px;
+                right: 20px;
+                background: #3498db;
+                color: white;
+                padding: 15px;
+                border-radius: 10px;
+                text-align: center;
+                z-index: 10000;
+                animation: slideIn 0.3s ease-out;
+            `;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(registration => {
+                        console.log('PWA: Service Worker enregistré', registration);
+                    })
+                    .catch(error => {
+                        console.log('PWA: Erreur Service Worker', error);
+                    });
+            });
+        }
+
+        // Gestion du quiz
+        function showQuiz() {
+            showNotification('🎯 Quiz sur Tom - Fonctionnalité à venir !');
+        }
+
+        // Animation CSS
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateY(-100%); opacity: 0; }
+                to { transform: translateY(0); opacity: 1; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html> 
